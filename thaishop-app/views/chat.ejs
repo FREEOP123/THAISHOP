@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>แชท | <%= room.products ? room.products.title : 'ห้องสนทนา' %></title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; background: #e5ddd5; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 10px; border-radius: 10px; max-width: 75%; word-wrap: break-word; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .my-msg { align-self: flex-end; background: #dcf8c6; }
+        .other-msg { align-self: flex-start; background: #fff; }
+        .chat-img { max-width: 100%; border-radius: 8px; margin-bottom: 5px; cursor: pointer; border: 1px solid #ddd; display: block; }
+        .input-area { background: #f0f0f0; padding: 10px; display: flex; gap: 10px; align-items: center; border-top: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <div style="background:#075e54; color:white; padding:15px; display:flex; align-items:center;">
+        <a href="/chats" style="color:white; text-decoration:none; margin-right:15px; font-size:20px;">⬅</a>
+        <strong><%= room.products ? room.products.title : 'สินค้าถูกลบแล้ว' %></strong>
+    </div>
+
+    <div id="chat-box">
+        <% if (messages && messages.length > 0) { %>
+            <% messages.forEach(msg => { %>
+                <div class="message <%= msg.sender_id == userId ? 'my-msg' : 'other-msg' %>">
+                    <% if(msg.image_url) { %> 
+                        <img src="<%= msg.image_url %>" class="chat-img" onclick="window.open(this.src)"> 
+                    <% } %>
+                    <% if(msg.content) { %> <div><%= msg.content %></div> <% } %>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+
+    <form id="chat-form" class="input-area">
+        <input type="file" id="image-input" accept="image/*" style="display:none">
+        <button type="button" onclick="document.getElementById('image-input').click()" style="border:none; background:none; cursor:pointer; font-size:22px;">📷</button>
+        <input type="text" id="msg" placeholder="พิมพ์ข้อความ..." autocomplete="off" style="flex:1; padding:10px; border-radius:20px; border:1px solid #ddd; outline: none;">
+        <button type="submit" style="background:#075e54; color:white; border:none; padding:10px 20px; border-radius:25px; cursor:pointer;">ส่ง</button>
+    </form>
+
+    <script>
+        const socket = io();
+        const roomId = '<%= room.id %>';
+        const userId = '<%= userId %>';
+        const chatBox = document.getElementById('chat-box');
+
+        socket.emit('joinRoom', roomId);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // แก้ไขระบบส่งรูปภาพ
+        document.getElementById('image-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0]; // แก้ไขจาก files เป็น files[0] เพื่อดึงไฟล์แรก
+            if(!file) return;
+
+            const formData = new FormData();
+            formData.append('chatImage', file); 
+            
+            try {
+                const res = await fetch('/chat/upload-image', { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if(data.imageUrl) {
+                    // ส่ง URL ผ่าน socket
+                    socket.emit('chatMessage', { roomId, imageUrl: data.imageUrl, msg: '' });
+                } else {
+                    // รวมเครื่องหมาย || ให้ถูกต้อง
+                    alert("อัปโหลดรูปไม่สำเร็จ: " + (data.error || "Unknown error"));
+                }
+            } catch (err) {
+                console.error(err);
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+            }
+            e.target.value = ''; // ล้างค่า input เพื่อให้ส่งรูปเดิมซ้ำได้
+        });
+
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('msg');
+            if(input.value.trim()){
+                socket.emit('chatMessage', { roomId, msg: input.value });
+                input.value = '';
+            }
+        });
+
+        socket.on('message', (data) => {
+            const div = document.createElement('div');
+            // ใช้ == เพื่อรองรับทั้ง String และ Number
+            const isMe = data.sender_id == userId;
+            div.className = `message ${isMe ? 'my-msg' : 'other-msg'}`;
+            
+            let html = '';
+            if(data.image_url) html += `<img src="${data.image_url}" class="chat-img" onclick="window.open(this.src)">`;
+            if(data.content) html += `<div>${data.content}</div>`;
+            
+            div.innerHTML = html;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    </script>
+</body>
+</html>

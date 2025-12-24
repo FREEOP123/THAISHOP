@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>โปรไฟล์ | ThaiShop</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; text-align: center; }
+     .box { max-width: 400px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input[type="text"] { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ddd; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <a href="/" style="text-decoration:none; color:#666; display:block; margin-bottom:20px;">กลับหน้าแรก</a>
+        <h2>จัดการโปรไฟล์</h2>
+        <form action="/profile/update" method="POST">
+            <label style="display:block; text-align:left; font-size:14px; margin-bottom:5px;">ชื่อผู้ใช้ (Username):</label>
+            <input type="text" name="username" value="<%= userData.username %>" required>
+            <button type="submit">บันทึกชื่อผู้ใช้</button>
+        </form>
+    </div>
+</body>
+</html>

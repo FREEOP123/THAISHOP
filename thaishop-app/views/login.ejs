@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ | ThaiShop</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; background-color: #f4f4f9; }
+       .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #218838; }
+       .link { text-align: center; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="text-align: center;">เข้าสู่ระบบ</h2>
+        <form action="/login" method="POST">
+            <label>อีเมล</label>
+            <input type="email" name="email" required placeholder="example@mail.com">
+            
+            <label>รหัสผ่าน</label>
+            <input type="password" name="password" required>
+            
+            <button type="submit">ล็อกอิน</button>
+        </form>
+        <div class="link">
+            ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a> <br>
+            <a href="/">กลับหน้าหลัก</a>
+        </div>
+    </div>
+</body>
+</html>

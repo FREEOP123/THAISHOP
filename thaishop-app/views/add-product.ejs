@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงขายสินค้า | ThaiShop</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; background-color: #f9f9f9; }
+       .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #218838; }
+       .cancel { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>ลงขายสินค้าใหม่</h2>
+        <form action="/add-product" method="POST" enctype="multipart/form-data">
+            <label>ชื่อสินค้า</label>
+            <input type="text" name="title" required placeholder="เช่น เสื้อยืด, iPhone 15">
+
+            <label>ราคา (บาท)</label>
+            <input type="number" name="price" required placeholder="ระบุราคา">
+
+            <label>รายละเอียดสินค้า</label>
+            <textarea name="description" rows="4" placeholder="บอกรายละเอียดสินค้าของคุณ..."></textarea>
+
+            <label>รูปภาพสินค้า</label>
+            <input type="file" name="image" accept="image/*" required>
+
+            <button type="submit">ลงขายทันที</button>
+            <a href="/" class="cancel">ยกเลิก</a>
+        </form>
+    </div>
+</body>
+</html>

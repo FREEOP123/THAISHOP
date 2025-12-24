@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การแจ้งเตือน | ThaiShop</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        .header-section { padding: 20px; border-bottom: 2px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; }
+        .nav-back { margin-bottom: 15px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .nav-back a { text-decoration: none; color: #007bff; font-weight: bold; font-size: 14px; }
+        .notif-item { 
+            display: block; padding: 15px 20px; border-bottom: 1px solid #f0f2f5; 
+            text-decoration: none; color: #333; transition: background 0.2s; 
+        }
+        .notif-item:hover { background: #f8f9fa; }
+        .unread { background: #eef9f0; border-left: 4px solid #28a745; }
+        .notif-content { margin: 0 0 5px 0; font-size: 15px; }
+        .notif-time { color: #888; font-size: 12px; }
+        .empty-state { padding: 50px; text-align: center; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="nav-back">
+        <a href="/">กลับหน้าหลัก</a>
+    </div>
+
+    <div class="container">
+        <div class="header-section">
+            <h2 style="margin: 0;">การแจ้งเตือน</h2>
+        </div>
+
+        <% if (typeof notifs !== 'undefined' && notifs.length > 0) { %>
+            <% notifs.forEach(n => { %>
+                <a href="<%= n.link_url || '#' %>" class="notif-item <%= n.is_read ? '' : 'unread' %>">
+                    <p class="notif-content"><%= n.content %></p>
+                    <small class="notif-time">
+                        <i class="far fa-clock"></i> 
+                        <%= new Date(n.created_at).toLocaleString('th-TH') %>
+                    </small>
+                </a>
+            <% }) %>
+        <% } else { %>
+            <div class="empty-state">
+                <p style="font-size: 48px; margin-bottom: 10px;">📭</p>
+                <p>ยังไม่มีการแจ้งเตือนในขณะนี้</p>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

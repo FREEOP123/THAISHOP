@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThaiShop</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background: #f0f2f5; }
+        .nav { background: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .nav a { text-decoration: none; color: #333; font-weight: bold; margin-left: 15px; }
+        .badge { background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; position: relative; top: -10px; right: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; max-width: 1200px; margin: 20px auto; padding: 20px; }
+        .card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; position: relative; }
+        .card.sold img { filter: grayscale(1); opacity: 0.5; }
+        .sold-badge { position: absolute; top: 20px; left: 20px; background: red; color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold; z-index: 10; }
+        .card img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }
+        .price { color: #28a745; font-weight: bold; font-size: 1.2em; margin: 10px 0; }
+        .btn { display: block; text-align: center; padding: 8px; border-radius: 6px; text-decoration: none; margin-top: 5px; font-size: 12px; font-weight: bold; cursor: pointer; border: none; width: 100%; }
+        .btn-edit { background: #ffc107; color: black; }
+        .btn-status { background: #6c757d; color: white; }
+        .btn-delete { background: #fff; color: red; border: 1px solid red; }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <a href="/" style="color:#28a745; font-size:1.5em; text-decoration:none; font-weight:bold;">ThaiShop</a>
+        <div>
+            <a href="/">หน้าแรก</a>
+            <% if (typeof user !== 'undefined' && user) { %>
+                <a href="/notifications" style="position:relative"><% if(typeof notifCount !== 'undefined' && notifCount > 0) { %><span class="badge"><%= notifCount %></span><% } %></a>
+                <a href="/add-product">ลงขาย</a>
+                <a href="/chats">แชท</a>
+                <a href="/profile">โปรไฟล์</a>
+                <a href="/logout" style="color:red">ออก</a>
+            <% } else { %>
+                <a href="/login">ล็อกอิน</a> | <a href="/register">สมัคร</a>
+            <% } %>
+        </div>
+    </nav>
+
+    <div style="max-width: 800px; margin: 20px auto; padding: 0 20px;">
+        <form action="/" method="GET" style="display:flex; gap:10px; background:white; padding:5px; border-radius:30px; box-shadow:0 2px 5px rgba(0,0,0,0.05);">
+            <input type="text" name="q" placeholder="ค้นหาสินค้า..." value="<%= typeof searchTerm !== 'undefined' ? searchTerm : '' %>" style="flex:1; border:none; padding:10px 20px; border-radius:30px; outline:none;">
+            <button type="submit" style="border:none; background:#28a745; color:white; padding:10px 20px; border-radius:30px; cursor:pointer;">ค้นหา</button>
+        </form>
+    </div>
+
+    <div class="grid">
+        <% if (typeof products !== 'undefined' && products.length > 0) { %>
+            <% products.forEach(product => { %>
+                <div class="card <%= product.status === 'sold' ? 'sold' : '' %>">
+                    <% if(product.status === 'sold') { %><div class="sold-badge">ขายแล้ว</div><% } %>
+                    <a href="/product/<%= product.id %>" style="text-decoration:none; color:inherit; flex-grow:1;">
+                        <img src="<%= product.image_url || 'https://via.placeholder.com/240' %>">
+                        <h4 style="margin:10px 0 5px;"><%= product.title %></h4>
+                        <p class="price">฿<%= Number(product.price).toLocaleString() %></p>
+                    </a>
+                    <div class="actions">
+                        <% if (typeof user !== 'undefined' && user && user.id === product.seller_id) { %>
+                            <div style="display:flex; gap:4px;">
+                                <a href="/edit-product/<%= product.id %>" class="btn btn-edit" style="flex:1">แก้ไข</a>
+                                <form action="/toggle-status/<%= product.id %>" method="POST" style="flex:1">
+                                    <input type="hidden" name="status" value="<%= product.status === 'active' ? 'sold' : 'active' %>">
+                                    <button type="submit" class="btn btn-status"><%= product.status === 'active' ? 'ขายแล้ว' : 'ลงใหม่' %></button>
+                                </form>
+                            </div>
+                            <form action="/delete-product/<%= product.id %>" method="POST" onsubmit="return confirm('ลบสินค้านี้? ข้อมูลแชทและรีวิวที่เกี่ยวข้องจะหายไปด้วย');">
+                                <button type="submit" class="btn btn-delete">ลบสินค้า</button>
+                            </form>
+                        <% } else { %>
+                            <a href="/chat/start/<%= product.id %>" class="btn" style="background:#007bff; color:white;">💬 ทักแชทคนขาย</a>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: #888;">
+                <p>ไม่พบสินค้าที่ต้องการ</p>
+                <a href="/" style="color: #28a745;">ดูสินค้าทั้งหมด</a>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

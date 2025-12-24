@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แก้ไขสินค้า | ThaiShop</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; color: #333; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { margin-top: 10px; color: #333; }
+        label { font-weight: bold; display: block; margin-top: 15px; font-size: 14px; }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        input:focus, textarea:focus { border-color: #007bff; outline: none; box-shadow: 0 0 5px rgba(0,123,255,0.2); }
+        .current-img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin: 10px 0; border: 1px solid #eee; }
+        .btn-save { background: #007bff; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 20px; transition: background 0.3s; }
+        .btn-save:hover { background: #0056b3; }
+        .back-link { text-decoration: none; color: #666; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+        .back-link:hover { color: #000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/product/<%= product.id %>" class="back-link">⬅ กลับไปหน้ารายละเอียด</a>
+        <h2>แก้ไขข้อมูลสินค้า</h2>
+        
+        <form action="/edit-product/<%= product.id %>" method="POST" enctype="multipart/form-data">
+            <label>ชื่อสินค้า:</label>
+            <input type="text" name="title" value="<%= product.title %>" required placeholder="เช่น เสื้อยืดมือสองสภาพดี">
+            
+            <label>ราคา (บาท):</label>
+            <input type="number" name="price" value="<%= product.price %>" required min="0">
+            
+            <label>รายละเอียด:</label>
+            <textarea name="description" rows="5" placeholder="ระบุสภาพสินค้า ขนาด หรือตำหนิ..."><%= product.description %></textarea>
+            
+            <label>รูปภาพปัจจุบัน:</label>
+            <% if (product.image_url) { %>
+                <img src="<%= product.image_url %>" class="current-img" id="img-preview">
+            <% } else { %>
+                <img src="https://via.placeholder.com/400x200?text=No+Image" class="current-img" id="img-preview">
+            <% } %>
+
+            <label>เปลี่ยนรูปภาพใหม่ (เลือกไฟล์เพื่อเปลี่ยน):</label>
+            <input type="file" name="image" accept="image/*" onchange="previewFile()">
+            
+            <button type="submit" class="btn-save">บันทึกการเปลี่ยนแปลง</button>
+        </form>
+    </div>
+
+    <script>
+        function previewFile() {
+            const preview = document.getElementById('img-preview');
+            const file = document.querySelector('input[type=file]').files[0];
+            const reader = new FileReader();
+
+            reader.addEventListener("load", function () {
+                preview.src = reader.result;
+            }, false);
+
+            if (file) {
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>

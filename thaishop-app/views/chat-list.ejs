@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>แชทของฉัน</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
+      .container { max-width: 600px; margin: auto; background: white; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 20px; }
+      .chat-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #eee; text-decoration: none; color: inherit; }
+      .chat-item:hover { background: #f9f9f9; }
+      .chat-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>แชทของฉัน</h2>
+        <a href="/" style="display:block; margin-bottom:20px; color:#007bff; text-decoration:none;">← กลับหน้าแรก</a>
+        
+        <% if (rooms.length > 0) { %>
+            <% rooms.forEach(room => { %>
+                <a href="/chat/<%= room.id %>" class="chat-item">
+                    <img src="<%= room.products? room.products.image_url : 'https://via.placeholder.com/50' %>">
+                    <div>
+                        <h4 style="margin:0;"><%= room.products? room.products.title : 'สินค้าถูกลบแล้ว' %></h4>
+                        <p style="margin:0; font-size:13px; color:#666;">
+                            คุยกับ: <b><%= (user.id === room.buyer_id)? room.seller.username : room.buyer.username %></b>
+                        </p>
+                    </div>
+                </a>
+            <% }) %>
+        <% } else { %>
+            <p style="text-align:center; color:#888; margin-top:30px;">ยังไม่มีประวัติการแชท</p>
+        <% } %>
+    </div>
+</body>
+</html>
